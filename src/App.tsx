@@ -150,8 +150,13 @@ export default function App() {
     const connect = () => {
       if (disposed) return;
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const configuredWs = (import.meta.env.VITE_WS_ORIGIN as string | undefined)?.trim().replace(/\/+$/, '');
+      const configuredApi = (import.meta.env.VITE_API_ORIGIN as string | undefined)?.trim().replace(/\/+$/, '');
+      const wsBase =
+        configuredWs ||
+        (configuredApi ? configuredApi.replace(/^http/, 'ws') : `${protocol}//${window.location.host}`);
       const since = lastSeqRef.current;
-      const url = `${protocol}//${window.location.host}/ws?matchId=${encodeURIComponent(MATCH_ID)}&since=${since}`;
+      const url = `${wsBase}/ws?matchId=${encodeURIComponent(MATCH_ID)}&since=${since}`;
       setConnectionState(attempt === 0 ? 'connecting' : 'reconnecting');
 
       ws = new WebSocket(url);

@@ -58,3 +58,15 @@ source .venv/bin/activate
 pip install -r backend/requirements.txt
 uvicorn backend.main:app --reload --port 8000
 ```
+
+## Deploying with Vercel
+
+Vercel serverless functions do **not** keep long-lived WebSockets (`/ws`) or background simulator loops running. Deploy as a split:
+
+1. **Backend (persistent host — Render, Railway, Fly.io, or Cloud Run)**:
+   - Run the Python FastAPI backend (`uvicorn backend.main:app --host 0.0.0.0 --port $PORT`) **or** the Node server (`npm start`).
+   - Set `GEMINI_API_KEY`, `ADMIN_PASSCODE`, `SESSION_SECRET`, and `CORS_ORIGINS=<your-vercel-url>`.
+2. **Frontend (Vercel)**:
+   - Push this repo to GitHub and import it into Vercel (`vercel.json` is already configured for Vite + `dist/`).
+   - Set `VITE_API_ORIGIN=https://<your-backend-url>` in Vercel **Environment Variables** and deploy.
+

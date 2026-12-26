@@ -23,6 +23,8 @@ export class ApiError extends Error {
   }
 }
 
+const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN as string | undefined)?.trim().replace(/\/+$/, '') ?? '';
+
 async function requestJson<T>(
   path: string,
   options?: {
@@ -39,7 +41,7 @@ async function requestJson<T>(
     headers.Authorization = `Bearer ${options.token}`;
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(`${API_ORIGIN}${path}`, {
     method: options?.method ?? 'GET',
     headers,
     body: options?.body !== undefined ? JSON.stringify(options.body) : undefined,
