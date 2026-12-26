@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Send } from 'lucide-react';
+import { Mic, MicOff, Send } from 'lucide-react';
 import { askMatch } from '../api.ts';
 
 interface AskMatchPanelProps {
@@ -15,6 +15,41 @@ interface QaItem {
   grounded: boolean;
 }
 
+interface SpeechRecognitionResultLike {
+  0: { transcript: string };
+}
+
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+interface SpeechRecognitionErrorEventLike {
+  error: string;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
+function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionCtor;
+    webkitSpeechRecognition?: SpeechRecognitionCtor;
+  };
+  return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
+}
+
 const SUGGESTIONS = [
   'Who is the top scorer?',
   'Who has taken the most wickets?',
@@ -25,8 +60,19 @@ const SUGGESTIONS = [
 export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<QaItem[]>([]);
+
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+
+  useEffect(() => {
+    setVoiceSupported(Boolean(getSpeechRecognitionCtor()));
+    return () => {
+      recognitionRef.current?.stop();
+    };
+  }, []);
 
   const submitQuestion = async (q: string) => {
     const trimmed = q.trim();
@@ -53,6 +99,52 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
     }
   };
 
+  const handleToggleVoice = () => {
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) {
+      setError('Voice input is not supported in this browser. Please type your question.');
+      return;
+    }
+
+    setError(null);
+    const recognition = new Ctor();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => setListening(true);
+    recognition.onend = () => setListening(false);
+    recognition.onerror = (event) => {
+      setListening(false);
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        setError('Microphone permission denied. Allow mic access or type your question.');
+      } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+        setError('Could not capture voice clearly. Please try again.');
+      }
+    };
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript?.trim() ?? '';
+      if (transcript) {
+        setQuestion(transcript);
+        void submitQuestion(transcript);
+      }
+    };
+
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+    } catch {
+      setListening(false);
+      setError('Could not start voice capture. Please try again.');
+    }
+  };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     void submitQuestion(question);
@@ -61,7 +153,14 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
   return (
     <section className="flex min-h-[420px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div className="border-b border-slate-200 bg-brand-soft/60 px-5 py-3">
-        <h2 className="text-sm font-semibold text-slate-900">Ask the Match</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-slate-900">Ask the Match</h2>
+          {voiceSupported && (
+            <span className="text-[11px] font-medium text-brand">
+              {listening ? 'Listening...' : 'Voice ready'}
+            </span>
+          )}
+        </div>
         <p className="mt-0.5 text-xs text-slate-500">
           Answered strictly from stored ball-by-ball facts. Unanswerable questions are declined.
         </p>
@@ -97,7 +196,7 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
 
         {history.length === 0 && !loading && (
           <p className="py-6 text-center text-sm text-slate-500">
-            Ask about top scorers, bowling figures, overs, or target equations.
+            Ask by typing or tap the mic to ask about scorers, wickets, overs, or targets.
           </p>
         )}
 
@@ -106,7 +205,7 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
             <article key={item.id} className="space-y-1.5 border-t border-slate-100 pt-3">
               <p className="text-xs font-semibold text-slate-900">{item.question}</p>
               <p className="text-sm leading-relaxed text-slate-700">{item.answer}</p>
-              <p className="font-mono text-[11px] text-slate-400 tabular-nums">
+              <p className="text-[11px] text-slate-400 tabular-nums">
                 {item.grounded ? 'Grounded in match data' : 'Declined — outside stored data'} · seq #{item.asOfSeq}
               </p>
             </article>
@@ -120,10 +219,25 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
           maxLength={300}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask about this match..."
+          placeholder={listening ? 'Listening for your question...' : 'Ask about this match...'}
           aria-label="Ask the match a question"
           className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
         />
+        <button
+          type="button"
+          onClick={handleToggleVoice}
+          disabled={loading}
+          aria-pressed={listening}
+          aria-label={listening ? 'Stop voice input' : 'Ask with voice'}
+          title={voiceSupported ? (listening ? 'Stop listening' : 'Ask with voice') : 'Voice input unsupported in this browser'}
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border transition-colors shrink-0 disabled:opacity-50 ${
+            listening
+              ? 'border-red-500 bg-red-600 text-white hover:bg-red-700'
+              : 'border-brand-border bg-white text-brand hover:bg-brand-soft'
+          }`}
+        >
+          {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+        </button>
         <button
           type="submit"
           disabled={loading || !question.trim()}

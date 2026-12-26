@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#2177FE" />
+  <circle cx="256" cy="256" r="144" fill="#FFFFFF" />
+  <path d="M168 158C210 212 210 300 168 354" stroke="#2177FE" stroke-width="18" stroke-linecap="round" />
+  <path d="M344 158C302 212 302 300 344 354" stroke="#2177FE" stroke-width="18" stroke-linecap="round" />
+  <path d="M214 148L214 364" stroke="#2177FE" stroke-width="14" stroke-linecap="round" stroke-dasharray="10 18" opacity="0.35" />
+  <text x="256" y="294" text-anchor="middle" font-family="Poppins, system-ui, sans-serif" font-size="136" font-weight="700" fill="#2177FE">K</text>
+</svg>

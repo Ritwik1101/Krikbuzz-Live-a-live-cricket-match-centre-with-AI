@@ -12,7 +12,9 @@ import { AuthModal } from './components/AuthModal.tsx';
 import { BackendDrawer } from './components/BackendDrawer.tsx';
 import { BallFeedPanel } from './components/BallFeedPanel.tsx';
 import { ChatPanel } from './components/ChatPanel.tsx';
+import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { PredictionsPanel } from './components/PredictionsPanel.tsx';
+import { PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { ScoreboardHero } from './components/ScoreboardHero.tsx';
 import type {
   BallEvent,
@@ -28,6 +30,31 @@ import type {
 } from './types.ts';
 
 const MATCH_ID = 'demo';
+const OFFLINE_CACHE_KEY = 'krikbuzz_offline_scorecard_v1';
+
+interface CachedScorecardState {
+  scorecard: MatchScorecard;
+  balls: BallEvent[];
+  summaries: InningsSummaryRecord[];
+  lastSeq: number;
+}
+
+function readOfflineCache(): CachedScorecardState | null {
+  try {
+    const raw = window.localStorage.getItem(OFFLINE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CachedScorecardState>;
+    if (!parsed.scorecard || !Array.isArray(parsed.balls)) return null;
+    return {
+      scorecard: parsed.scorecard,
+      balls: parsed.balls,
+      summaries: Array.isArray(parsed.summaries) ? parsed.summaries : [],
+      lastSeq: typeof parsed.lastSeq === 'number' ? parsed.lastSeq : parsed.scorecard.lastSeq ?? 0,
+    };
+  } catch {
+    return null;
+  }
+}
 
 export default function App() {
   const [scorecard, setScorecard] = useState<MatchScorecard | null>(null);
@@ -96,6 +123,36 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [wicketToast]);
 
+  // Hydrate cached public scorecard immediately for instant offline rendering
+  useEffect(() => {
+    const cached = readOfflineCache();
+    if (cached) {
+      setScorecard((prev) => prev ?? cached.scorecard);
+      setBalls((prev) => (prev.length > 0 ? prev : cached.balls));
+      setSummaries((prev) => (prev.length > 0 ? prev : cached.summaries));
+      if (cached.lastSeq > lastSeqRef.current) {
+        lastSeqRef.current = cached.lastSeq;
+      }
+      setLoading(false);
+    }
+  }, []);
+
+  // Persist latest public scorecard snapshot for offline PWA use (never auth tokens)
+  useEffect(() => {
+    if (!scorecard) return;
+    try {
+      const payload: CachedScorecardState = {
+        scorecard,
+        balls: balls.slice(-60),
+        summaries,
+        lastSeq: lastSeqRef.current,
+      };
+      window.localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota or private browsing errors.
+    }
+  }, [scorecard, balls, summaries]);
+
   // Initial HTTP fetch for fast zero-latency content
   useEffect(() => {
     let active = true;
@@ -112,7 +169,15 @@ export default function App() {
       })
       .catch((err) => {
         if (!active) return;
-        setErrorBanner(err instanceof Error ? err.message : 'Unable to load match data.');
+        const cached = readOfflineCache();
+        if (cached) {
+          setScorecard(cached.scorecard);
+          setBalls(cached.balls);
+          setSummaries(cached.summaries);
+          setErrorBanner('Offline mode — showing your last cached scorecard until connection returns.');
+        } else {
+          setErrorBanner(err instanceof Error ? err.message : 'Unable to load match data.');
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -330,7 +395,8 @@ export default function App() {
             })}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton />
             {user ? (
               <button
                 type="button"
@@ -549,6 +615,8 @@ export default function App() {
         open={backendDrawerOpen}
         onClose={() => setBackendDrawerOpen(false)}
       />
+
+      <OfflineIndicator />
     </div>
   );
 }
