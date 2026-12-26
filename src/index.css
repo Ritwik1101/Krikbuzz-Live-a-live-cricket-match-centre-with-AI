@@ -8,12 +8,12 @@
   --color-brand-hover: #1760d4;
   --color-brand-soft: #eef4ff;
   --color-brand-border: #bfd6ff;
-  --color-canvas: #f5f8ff;
+  --color-canvas: #2177fe;
 }
 
 @layer base {
   html {
-    background-color: #f5f8ff;
+    background-color: #2177fe;
     color: #0f172a;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -39,6 +39,22 @@
     font-family: var(--font-sans);
     outline-color: #2177fe;
   }
+}
+
+.blue-canvas-bg {
+  background-color: #2177fe;
+  background-image:
+    radial-gradient(circle at 85% 18%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.11) 18%, transparent 18.5%),
+    radial-gradient(circle at 85% 18%, transparent 0%, transparent 28%, rgba(0, 82, 204, 0.16) 28.5%, rgba(0, 82, 204, 0.16) 44%, transparent 44.5%),
+    radial-gradient(circle at 12% 78%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.08) 14%, transparent 14.5%),
+    radial-gradient(circle at 52% 48%, transparent 0%, transparent 34%, rgba(0, 74, 190, 0.12) 34.5%, rgba(0, 74, 190, 0.12) 48%, transparent 48.5%);
+  background-attachment: fixed;
+}
+
+.surface-card {
+  background-color: #ffffff;
+  border-radius: 1rem;
+  box-shadow: 0 6px 24px rgba(9, 45, 112, 0.14);
 }
 
 .tabular-nums {

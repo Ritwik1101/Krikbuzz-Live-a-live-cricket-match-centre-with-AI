@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Mic, MicOff, Send } from 'lucide-react';
+import { HelpCircle, Mic, MicOff, Send } from 'lucide-react';
 import { askMatch } from '../api.ts';
 
 interface AskMatchPanelProps {
@@ -151,20 +151,25 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
   };
 
   return (
-    <section className="flex min-h-[420px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="border-b border-slate-200 bg-brand-soft/60 px-5 py-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-slate-900">Ask the Match</h2>
-          {voiceSupported && (
-            <span className="text-[11px] font-medium text-brand">
-              {listening ? 'Listening...' : 'Voice ready'}
-            </span>
-          )}
-        </div>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Answered strictly from stored ball-by-ball facts. Unanswerable questions are declined.
-        </p>
+    <section className="space-y-2.5">
+      <div className="flex items-center justify-between gap-2 px-1">
+        <h2 className="inline-flex items-center gap-2 text-base font-semibold text-white">
+          <HelpCircle className="h-4 w-4 text-white" aria-hidden="true" />
+          Ask the Match
+        </h2>
+        {voiceSupported && (
+          <span className="text-xs font-medium text-white/90">
+            {listening ? 'Listening...' : 'Voice ready'}
+          </span>
+        )}
       </div>
+
+      <div className="surface-card flex min-h-[420px] flex-col overflow-hidden">
+        <div className="border-b border-slate-100 px-5 py-3">
+          <p className="text-xs text-slate-500">
+            Answered strictly from stored ball-by-ball facts. Unanswerable questions are declined.
+          </p>
+        </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto p-5">
         <div className="flex flex-wrap gap-2">
@@ -246,7 +251,8 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
         >
           <Send className="h-4 w-4" />
         </button>
-      </form>
+        </form>
+      </div>
     </section>
   );
 }

@@ -13,7 +13,7 @@ export function PWAInstallButton() {
       <button
         type="button"
         onClick={() => void install()}
-        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-brand-border bg-brand-soft px-3 py-1.5 text-xs font-medium text-brand transition-colors hover:bg-brand-border/50 whitespace-nowrap shrink-0"
+        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/35 bg-white/15 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/25 whitespace-nowrap shrink-0"
       >
         <Download className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="hidden sm:inline">Install App</span>
@@ -27,7 +27,7 @@ export function PWAInstallButton() {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-brand-border bg-brand-soft px-3 py-1.5 text-xs font-medium text-brand transition-colors hover:bg-brand-border/50 whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/35 bg-white/15 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/25 whitespace-nowrap shrink-0"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">Install</span>

@@ -351,14 +351,14 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas pb-20 text-slate-900 lg:pb-0">
-      {/* Compact single-row Top Bar Contract (3 zones) */}
-      <header className="sticky top-0 z-30 h-14 border-b border-brand-border/80 bg-white/95 backdrop-blur-sm">
+    <div className="blue-canvas-bg flex min-h-screen flex-col pb-20 text-slate-900 lg:pb-0">
+      {/* Compact single-row Top Bar floating seamlessly on the #2177FE blue canvas */}
+      <header className="sticky top-0 z-30 h-14 border-b border-white/15 bg-brand/95 backdrop-blur-sm">
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-8 px-4 sm:px-6">
           <button
             type="button"
             onClick={() => handleNavJump('feed')}
-            className="font-display text-lg font-bold tracking-tight text-brand whitespace-nowrap shrink-0"
+            className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
           >
             Krikbuzz Live
           </button>
@@ -385,8 +385,8 @@ export default function App() {
                   }}
                   className={`border-b-2 py-4 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'border-brand text-brand'
-                      : 'border-transparent text-slate-600 hover:border-brand-border hover:text-slate-900'
+                      ? 'border-white text-white font-semibold'
+                      : 'border-transparent text-white/80 hover:border-white/50 hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -401,7 +401,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="min-h-[36px] rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                className="min-h-[36px] rounded-lg border border-white/35 bg-white/15 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/25 whitespace-nowrap shrink-0"
                 title={`Signed in as ${user.email} (${user.role}). Click to sign out.`}
               >
                 {user.name} · Sign Out
@@ -410,7 +410,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="min-h-[36px] rounded-md bg-brand px-4 py-1.5 text-xs font-medium text-white hover:bg-brand-hover whitespace-nowrap shrink-0"
+                className="min-h-[36px] rounded-lg bg-white px-4 py-1.5 text-xs font-semibold text-brand shadow-xs transition-colors hover:bg-brand-soft whitespace-nowrap shrink-0"
               >
                 Sign In
               </button>
@@ -442,7 +442,7 @@ export default function App() {
         {errorBanner && (
           <div
             role="alert"
-            className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            className="surface-card border-l-4 border-amber-500 px-4 py-3 text-sm font-medium text-amber-900"
           >
             {errorBanner}
           </div>
@@ -471,9 +471,9 @@ export default function App() {
             />
           </div>
 
-          <aside className="space-y-4 lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20">
+          <aside className="space-y-5 lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20">
             <div
-              className="grid grid-cols-3 gap-1 rounded-lg border border-brand-border/80 bg-brand-soft/70 p-1"
+              className="grid grid-cols-3 gap-1 rounded-xl bg-white/15 p-1 backdrop-blur-sm"
               role="tablist"
               aria-label="Interactive match tools"
             >
@@ -490,10 +490,10 @@ export default function App() {
                   role="tab"
                   aria-selected={railTab === tab.key}
                   onClick={() => setRailTab(tab.key)}
-                  className={`min-h-[38px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[38px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     railTab === tab.key
                       ? 'bg-white text-brand shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      : 'text-white/90 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -561,23 +561,23 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6">
+      <footer className="border-t border-white/15 bg-transparent">
+        <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-2 px-4 py-5 text-xs text-white/85 sm:flex-row sm:items-center sm:px-6">
           <span>Krikbuzz Live · IND vs AUS</span>
           <button
             type="button"
             onClick={() => setBackendDrawerOpen(true)}
-            className="font-medium text-brand underline underline-offset-2 hover:text-brand-hover"
+            className="font-semibold text-white underline underline-offset-2 hover:text-white/80"
           >
             View Python FastAPI Mirror
           </button>
         </div>
       </footer>
 
-      {/* Fixed bottom thumb-zone tab bar on mobile (compact 56px height) */}
+      {/* Fixed bottom thumb-zone tab bar on mobile (clean white floating surface) */}
       <nav
         aria-label="Mobile match navigation"
-        className="fixed right-0 bottom-0 left-0 z-30 grid h-14 grid-cols-4 border-t border-slate-200 bg-white/95 backdrop-blur-sm lg:hidden"
+        className="fixed right-0 bottom-0 left-0 z-30 grid h-14 grid-cols-4 bg-white shadow-[0_-4px_20px_rgba(9,45,112,0.14)] lg:hidden"
       >
         {(
           [

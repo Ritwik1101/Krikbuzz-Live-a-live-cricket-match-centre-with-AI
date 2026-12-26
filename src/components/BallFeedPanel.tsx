@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ListOrdered, Sparkles } from 'lucide-react';
 import type { BallEvent, InningsScorecard, InningsSummaryRecord, MatchScorecard } from '../types.ts';
 
 interface BallFeedPanelProps {
@@ -122,39 +123,56 @@ export function BallFeedPanel({ balls, scorecard, summaries, loading }: BallFeed
   return (
     <div className="space-y-5">
       {summaries.length > 0 && (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {summaries.map((sum) => (
             <section
               key={sum.id}
               aria-label={`Innings ${sum.innings} AI summary`}
-              className="rounded-xl border border-brand-border bg-brand-soft p-5"
+              className="space-y-2.5"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-sm font-semibold text-slate-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <h2 className="inline-flex items-center gap-2 text-base font-semibold text-white">
+                  <Sparkles className="h-4 w-4 text-white" aria-hidden="true" />
                   Innings {sum.innings} Summary · {sum.battingTeam}
                 </h2>
-                <span className="font-mono text-xs font-semibold text-brand tabular-nums">
+                <span className="text-xs font-semibold text-white/90 tabular-nums">
                   {sum.finalScore} ({sum.overs} ov)
                 </span>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{sum.summary}</p>
-              <ul className="mt-3 space-y-1.5 text-sm text-slate-800">
-                {sum.highlights.map((hl, idx) => (
-                  <li key={`${sum.id}-${idx}`} className="flex gap-2">
-                    <span className="font-mono text-xs font-semibold text-brand tabular-nums">
-                      0{idx + 1}.
-                    </span>
-                    <span>{hl}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="surface-card p-5">
+                <p className="text-sm leading-relaxed text-slate-700">{sum.summary}</p>
+                <ul className="mt-3 space-y-2 text-sm text-slate-800">
+                  {sum.highlights.map((hl, idx) => (
+                    <li
+                      key={`${sum.id}-${idx}`}
+                      className="flex gap-2.5 rounded-lg bg-brand-soft/60 px-3 py-2"
+                    >
+                      <span className="text-xs font-bold text-brand tabular-nums">
+                        0{idx + 1}.
+                      </span>
+                      <span>{hl}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </section>
           ))}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <h2 className="inline-flex items-center gap-2 text-base font-semibold text-white">
+            <ListOrdered className="h-4 w-4 text-white" aria-hidden="true" />
+            {mainTab === 'commentary' ? 'Ball-by-Ball Commentary' : 'Match Scorecard'}
+          </h2>
+          <span className="text-xs font-medium text-white/85 tabular-nums">
+            {orderedBalls.length} balls
+          </span>
+        </div>
+
+        <div className="surface-card overflow-hidden">
+          <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-5" role="tablist" aria-label="Match feed view">
             <button
               type="button"
@@ -283,7 +301,8 @@ export function BallFeedPanel({ balls, scorecard, summaries, loading }: BallFeed
             })}
           </div>
         )}
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

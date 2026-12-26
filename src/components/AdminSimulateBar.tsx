@@ -34,32 +34,27 @@ export function AdminSimulateBar({ matchId, token }: AdminSimulateBarProps) {
   };
 
   return (
-    <section
-      aria-label="Admin simulation controls"
-      className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-    >
-      <div>
-        <h2 className="text-xs font-semibold text-slate-900">Admin Simulator</h2>
-        <p className="text-xs text-slate-500">
-          Demo loops automatically every 2.8s. Trigger a specific delivery anytime.
-        </p>
+    <section aria-label="Admin simulation controls" className="space-y-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
+        <h2 className="text-sm font-semibold text-white">Admin Simulator</h2>
+        <span className="text-xs text-white/80">Demo loops every 2.8s</span>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="surface-card flex flex-wrap items-center gap-2 px-4 py-3">
         {PRESETS.map((p) => (
           <button
             key={p.label}
             type="button"
             disabled={busy}
             onClick={() => void trigger(p.value)}
-            className={`min-h-[36px] rounded-md border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50 whitespace-nowrap shrink-0 ${
-              p.style ?? 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
+            className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50 whitespace-nowrap shrink-0 ${
+              p.style ?? 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
             }`}
           >
             {p.label}
           </button>
         ))}
+        {error && <p role="alert" className="w-full text-xs text-red-700">{error}</p>}
       </div>
-      {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
     </section>
   );
 }

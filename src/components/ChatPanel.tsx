@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Send } from 'lucide-react';
+import { MessageSquare, Send } from 'lucide-react';
 import { ApiError, sendChatMessage } from '../api.ts';
 import type { ChatMessage, PublicUser } from '../types.ts';
 
@@ -60,11 +60,16 @@ export function ChatPanel({ matchId, messages, user, token, onRequireAuth }: Cha
   };
 
   return (
-    <section className="flex h-[520px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="flex items-center justify-between border-b border-slate-200 bg-brand-soft/60 px-5 py-3">
-        <h2 className="text-sm font-semibold text-slate-900">Fan Chat</h2>
-        <span className="text-xs text-slate-500">5 msgs / 10s · Moderated</span>
+    <section className="space-y-2.5">
+      <div className="flex items-center justify-between px-1">
+        <h2 className="inline-flex items-center gap-2 text-base font-semibold text-white">
+          <MessageSquare className="h-4 w-4 text-white" aria-hidden="true" />
+          Fan Chat
+        </h2>
+        <span className="text-xs font-medium text-white/85">5 msgs / 10s · Moderated</span>
       </div>
+
+      <div className="surface-card flex h-[500px] flex-col overflow-hidden">
 
       <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4" aria-live="polite">
         {messages.length === 0 ? (
@@ -115,6 +120,7 @@ export function ChatPanel({ matchId, messages, user, token, onRequireAuth }: Cha
             {cooldownSec > 0 ? `${cooldownSec}s` : <Send className="h-4 w-4" />}
           </button>
         </form>
+        </div>
       </div>
     </section>
   );
