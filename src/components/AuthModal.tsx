@@ -113,7 +113,7 @@ export function AuthModal({ open, initialMode = 'login', onClose, onAuthenticate
                     setError(null);
                   }}
                   className={`border-b-2 pb-3 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    active ? 'border-emerald-700 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'
+                    active ? 'border-brand text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   {tab.label}
@@ -148,7 +148,7 @@ export function AuthModal({ open, initialMode = 'login', onClose, onAuthenticate
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={mode === 'admin' ? 'Match Admin' : 'Aarav Sharma'}
-                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/20"
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
               />
             </div>
           )}
@@ -164,7 +164,7 @@ export function AuthModal({ open, initialMode = 'login', onClose, onAuthenticate
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={mode === 'admin' ? 'admin@krikbuzz.local' : 'fan@example.com'}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/20"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
             />
           </div>
 
@@ -180,7 +180,7 @@ export function AuthModal({ open, initialMode = 'login', onClose, onAuthenticate
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 6 characters"
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/20"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
             />
           </div>
 
@@ -201,7 +201,7 @@ export function AuthModal({ open, initialMode = 'login', onClose, onAuthenticate
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-md bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-60 whitespace-nowrap shrink-0"
+              className="rounded-md bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-60 whitespace-nowrap shrink-0"
             >
               {submitting
                 ? 'Please wait...'

@@ -11,8 +11,8 @@ const PRESETS: Array<{ label: string; value?: BallOutcomePreset; style?: string 
   { label: 'Next Ball' },
   { label: 'Dot', value: 'dot' },
   { label: '1', value: '1' },
-  { label: '4', value: '4', style: 'text-sky-800 border-sky-300 hover:bg-sky-50' },
-  { label: '6', value: '6', style: 'text-emerald-800 border-emerald-300 hover:bg-emerald-50' },
+  { label: '4', value: '4', style: 'text-[#1758c9] border-brand-border hover:bg-brand-soft' },
+  { label: '6', value: '6', style: 'text-brand border-brand hover:bg-brand-soft font-semibold' },
   { label: 'Wide', value: 'wide', style: 'text-amber-800 border-amber-300 hover:bg-amber-50' },
   { label: 'Wicket', value: 'wicket', style: 'text-red-800 border-red-300 hover:bg-red-50' },
 ];

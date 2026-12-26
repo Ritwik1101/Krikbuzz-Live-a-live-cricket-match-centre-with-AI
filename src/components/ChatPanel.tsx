@@ -61,7 +61,7 @@ export function ChatPanel({ matchId, messages, user, token, onRequireAuth }: Cha
 
   return (
     <section className="flex h-[520px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-brand-soft/60 px-5 py-3">
         <h2 className="text-sm font-semibold text-slate-900">Fan Chat</h2>
         <span className="text-xs text-slate-500">5 msgs / 10s · Moderated</span>
       </div>
@@ -75,7 +75,7 @@ export function ChatPanel({ matchId, messages, user, token, onRequireAuth }: Cha
           messages.map((msg) => (
             <div key={msg.id} className="space-y-0.5 text-sm">
               <div className="flex items-baseline gap-2 text-xs">
-                <span className={`font-semibold ${msg.role === 'admin' ? 'text-emerald-700' : 'text-slate-900'}`}>
+                <span className={`font-semibold ${msg.role === 'admin' ? 'text-brand' : 'text-slate-900'}`}>
                   {msg.userName}
                   {msg.role === 'admin' ? ' (Admin)' : ''}
                 </span>
@@ -90,7 +90,7 @@ export function ChatPanel({ matchId, messages, user, token, onRequireAuth }: Cha
         <div ref={endRef} />
       </div>
 
-      <div className="border-t border-slate-200 bg-slate-50 p-4 space-y-2">
+      <div className="border-t border-slate-200 bg-brand-soft/40 p-4 space-y-2">
         {error && (
           <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
             {error}
@@ -104,12 +104,12 @@ export function ChatPanel({ matchId, messages, user, token, onRequireAuth }: Cha
             onChange={(e) => setText(e.target.value)}
             placeholder={user ? 'Cheer, react, or call the next shot' : 'Sign in to join fan chat'}
             aria-label="Chat message"
-            className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/20"
+            className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
           />
           <button
             type="submit"
             disabled={sending || cooldownSec > 0 || (Boolean(user) && !text.trim())}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-emerald-700 px-3.5 text-sm font-medium text-white transition-colors hover:bg-emerald-800 disabled:opacity-50 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-brand px-3.5 text-sm font-medium text-white transition-colors hover:bg-brand-hover disabled:opacity-50 whitespace-nowrap shrink-0"
             aria-label="Send message"
           >
             {cooldownSec > 0 ? `${cooldownSec}s` : <Send className="h-4 w-4" />}

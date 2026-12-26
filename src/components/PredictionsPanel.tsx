@@ -96,8 +96,8 @@ export function PredictionsPanel({
             </p>
 
             {existingForTarget ? (
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-                Your pick: <strong className="font-mono font-semibold">{existingForTarget.bucket}</strong> runs
+              <div className="rounded-lg border border-brand-border bg-brand-soft px-4 py-3 text-sm text-slate-900">
+                Your pick: <strong className="font-mono font-semibold text-brand">{existingForTarget.bucket}</strong> runs
                 (submitted — waiting for over completion).
               </div>
             ) : (
@@ -108,7 +108,7 @@ export function PredictionsPanel({
                     type="button"
                     disabled={submittingBucket !== null}
                     onClick={() => void handlePick(b.value)}
-                    className="flex min-h-[60px] flex-col items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-2 py-2.5 text-center transition-colors hover:border-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                    className="flex min-h-[60px] flex-col items-center justify-center rounded-lg border border-slate-200 bg-canvas px-2 py-2.5 text-center transition-colors hover:border-brand hover:bg-brand-soft disabled:opacity-50"
                   >
                     <span className="font-mono text-sm font-semibold text-slate-900 tabular-nums">
                       {b.label}
@@ -124,7 +124,7 @@ export function PredictionsPanel({
                 <button
                   type="button"
                   onClick={onRequireAuth}
-                  className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+                  className="font-medium text-brand underline underline-offset-2 hover:text-brand-hover"
                 >
                   Sign in
                 </button>{' '}
@@ -139,7 +139,7 @@ export function PredictionsPanel({
         )}
 
         {notice && (
-          <p className="mt-3 text-xs font-medium text-emerald-700">{notice}</p>
+          <p className="mt-3 text-xs font-medium text-brand">{notice}</p>
         )}
         {error && (
           <p role="alert" className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
@@ -162,7 +162,7 @@ export function PredictionsPanel({
                       !p.scored
                         ? 'text-slate-500'
                         : p.pointsAwarded === 10
-                          ? 'text-emerald-700'
+                          ? 'text-brand'
                           : p.pointsAwarded === 3
                             ? 'text-amber-700'
                             : 'text-slate-400'
@@ -178,9 +178,9 @@ export function PredictionsPanel({
       </section>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-brand-soft/60 px-5 py-3">
           <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Trophy className="h-4 w-4 text-amber-600" aria-hidden="true" />
+            <Trophy className="h-4 w-4 text-brand" aria-hidden="true" />
             Leaderboard
           </h2>
           <span className="text-xs text-slate-500">{leaderboard.length} fans</span>
@@ -205,7 +205,7 @@ export function PredictionsPanel({
                 {leaderboard.slice(0, 12).map((row) => (
                   <tr
                     key={row.userId}
-                    className={user?.id === row.userId ? 'bg-emerald-50/70' : undefined}
+                    className={user?.id === row.userId ? 'bg-brand-soft' : undefined}
                   >
                     <td className="py-2.5 pl-5 pr-2 font-mono text-slate-500 tabular-nums">
                       {row.rank}

@@ -60,7 +60,7 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
 
   return (
     <section className="flex min-h-[420px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="border-b border-slate-200 bg-slate-50 px-5 py-3">
+      <div className="border-b border-slate-200 bg-brand-soft/60 px-5 py-3">
         <h2 className="text-sm font-semibold text-slate-900">Ask the Match</h2>
         <p className="mt-0.5 text-xs text-slate-500">
           Answered strictly from stored ball-by-ball facts. Unanswerable questions are declined.
@@ -75,7 +75,7 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
               type="button"
               disabled={loading}
               onClick={() => void submitQuestion(s)}
-              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left text-xs text-slate-700 transition-colors hover:border-emerald-700 hover:bg-emerald-50 hover:text-emerald-900 disabled:opacity-50"
+              className="rounded-md border border-brand-border bg-brand-soft/50 px-2.5 py-1.5 text-left text-xs text-slate-700 transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand disabled:opacity-50"
             >
               {s}
             </button>
@@ -89,9 +89,9 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
         )}
 
         {loading && (
-          <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-4">
-            <div className="h-3.5 w-32 animate-pulse rounded bg-slate-200" />
-            <div className="h-4 w-full animate-pulse rounded bg-slate-200" />
+          <div className="space-y-2 rounded-lg border border-brand-border bg-brand-soft/40 p-4">
+            <div className="h-3.5 w-32 animate-pulse rounded bg-brand-border/60" />
+            <div className="h-4 w-full animate-pulse rounded bg-brand-border/60" />
           </div>
         )}
 
@@ -114,7 +114,7 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-slate-200 bg-slate-50 p-4">
+      <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-slate-200 bg-brand-soft/40 p-4">
         <input
           type="text"
           maxLength={300}
@@ -122,12 +122,12 @@ export function AskMatchPanel({ matchId }: AskMatchPanelProps) {
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask about this match..."
           aria-label="Ask the match a question"
-          className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/20"
+          className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
         />
         <button
           type="submit"
           disabled={loading || !question.trim()}
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-emerald-700 px-3.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50 whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-brand px-3.5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50 whitespace-nowrap shrink-0"
           aria-label="Submit question"
         >
           <Send className="h-4 w-4" />

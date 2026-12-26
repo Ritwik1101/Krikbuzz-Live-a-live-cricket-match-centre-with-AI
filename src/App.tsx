@@ -286,14 +286,14 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 pb-20 text-slate-900 lg:pb-0">
+    <div className="flex min-h-screen flex-col bg-canvas pb-20 text-slate-900 lg:pb-0">
       {/* Compact single-row Top Bar Contract (3 zones) */}
-      <header className="sticky top-0 z-30 h-14 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-30 h-14 border-b border-brand-border/80 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-8 px-4 sm:px-6">
           <button
             type="button"
             onClick={() => handleNavJump('feed')}
-            className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            className="font-display text-lg font-bold tracking-tight text-brand whitespace-nowrap shrink-0"
           >
             Krikbuzz Live
           </button>
@@ -320,8 +320,8 @@ export default function App() {
                   }}
                   className={`border-b-2 py-4 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'border-emerald-700 text-slate-900'
-                      : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                      ? 'border-brand text-brand'
+                      : 'border-transparent text-slate-600 hover:border-brand-border hover:text-slate-900'
                   }`}
                 >
                   {item.label}
@@ -344,7 +344,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="min-h-[36px] rounded-md bg-emerald-700 px-4 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 whitespace-nowrap shrink-0"
+                className="min-h-[36px] rounded-md bg-brand px-4 py-1.5 text-xs font-medium text-white hover:bg-brand-hover whitespace-nowrap shrink-0"
               >
                 Sign In
               </button>
@@ -407,7 +407,7 @@ export default function App() {
 
           <aside className="space-y-4 lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20">
             <div
-              className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1"
+              className="grid grid-cols-3 gap-1 rounded-lg border border-brand-border/80 bg-brand-soft/70 p-1"
               role="tablist"
               aria-label="Interactive match tools"
             >
@@ -426,7 +426,7 @@ export default function App() {
                   onClick={() => setRailTab(tab.key)}
                   className={`min-h-[38px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     railTab === tab.key
-                      ? 'bg-white text-slate-900 shadow-xs'
+                      ? 'bg-white text-brand shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -501,7 +501,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setBackendDrawerOpen(true)}
-            className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+            className="font-medium text-brand underline underline-offset-2 hover:text-brand-hover"
           >
             View Python FastAPI Mirror
           </button>
@@ -529,7 +529,7 @@ export default function App() {
               onClick={() => setMobileTab(key)}
               aria-current={active ? 'page' : undefined}
               className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-                active ? 'text-emerald-700' : 'text-slate-500'
+                active ? 'text-brand' : 'text-slate-500'
               }`}
             >
               <Icon className="h-5 w-5" aria-hidden="true" />

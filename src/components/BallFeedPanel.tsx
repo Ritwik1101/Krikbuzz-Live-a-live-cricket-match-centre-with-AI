@@ -13,8 +13,8 @@ type MainTab = 'commentary' | 'scorecard';
 
 function formatOutcome(ball: BallEvent): { label: string; className: string } {
   if (ball.isWicket) return { label: 'WICKET', className: 'text-red-700 font-semibold' };
-  if (ball.runsBat === 6) return { label: 'SIX', className: 'text-emerald-700 font-semibold' };
-  if (ball.runsBat === 4) return { label: 'FOUR', className: 'text-sky-700 font-semibold' };
+  if (ball.runsBat === 6) return { label: 'SIX', className: 'text-brand font-semibold' };
+  if (ball.runsBat === 4) return { label: 'FOUR', className: 'text-[#1758c9] font-semibold' };
   if (ball.extraType === 'wide') return { label: 'WIDE', className: 'text-amber-700 font-semibold' };
   if (ball.extraType === 'noball') return { label: 'NO BALL', className: 'text-amber-700 font-semibold' };
   if (ball.totalRuns === 0) return { label: 'DOT', className: 'text-slate-500 font-medium' };
@@ -127,21 +127,21 @@ export function BallFeedPanel({ balls, scorecard, summaries, loading }: BallFeed
             <section
               key={sum.id}
               aria-label={`Innings ${sum.innings} AI summary`}
-              className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-5"
+              className="rounded-xl border border-brand-border bg-brand-soft p-5"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-sm font-semibold text-emerald-950">
+                <h2 className="text-sm font-semibold text-slate-900">
                   Innings {sum.innings} Summary · {sum.battingTeam}
                 </h2>
-                <span className="font-mono text-xs font-semibold text-emerald-900 tabular-nums">
+                <span className="font-mono text-xs font-semibold text-brand tabular-nums">
                   {sum.finalScore} ({sum.overs} ov)
                 </span>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-emerald-950/90">{sum.summary}</p>
-              <ul className="mt-3 space-y-1.5 text-sm text-emerald-900">
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{sum.summary}</p>
+              <ul className="mt-3 space-y-1.5 text-sm text-slate-800">
                 {sum.highlights.map((hl, idx) => (
                   <li key={`${sum.id}-${idx}`} className="flex gap-2">
-                    <span className="font-mono text-xs font-semibold text-emerald-700 tabular-nums">
+                    <span className="font-mono text-xs font-semibold text-brand tabular-nums">
                       0{idx + 1}.
                     </span>
                     <span>{hl}</span>
@@ -163,7 +163,7 @@ export function BallFeedPanel({ balls, scorecard, summaries, loading }: BallFeed
               onClick={() => setMainTab('commentary')}
               className={`min-h-[36px] border-b-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                 mainTab === 'commentary'
-                  ? 'border-emerald-700 text-slate-900'
+                  ? 'border-brand text-brand'
                   : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -176,7 +176,7 @@ export function BallFeedPanel({ balls, scorecard, summaries, loading }: BallFeed
               onClick={() => setMainTab('scorecard')}
               className={`min-h-[36px] border-b-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                 mainTab === 'scorecard'
-                  ? 'border-emerald-700 text-slate-900'
+                  ? 'border-brand text-brand'
                   : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >

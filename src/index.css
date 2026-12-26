@@ -1,14 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-mono: "Poppins", system-ui, -apple-system, sans-serif;
+  --color-brand: #2177fe;
+  --color-brand-hover: #1760d4;
+  --color-brand-soft: #eef4ff;
+  --color-brand-border: #bfd6ff;
+  --color-canvas: #f5f8ff;
 }
 
 @layer base {
   html {
-    background-color: #f8fafc;
+    background-color: #f5f8ff;
     color: #0f172a;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -20,6 +25,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -27,8 +33,11 @@
   a,
   input,
   select,
-  textarea {
-    outline-color: #15803d;
+  textarea,
+  code,
+  pre {
+    font-family: var(--font-sans);
+    outline-color: #2177fe;
   }
 }
 

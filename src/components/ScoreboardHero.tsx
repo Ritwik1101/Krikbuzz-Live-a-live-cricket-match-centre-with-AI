@@ -20,10 +20,10 @@ function ballChipLabel(ball: BallEvent): string {
 
 function ballChipStyle(ball: BallEvent): string {
   if (ball.isWicket) return 'bg-red-600 text-white border-red-600';
-  if (ball.runsBat === 6) return 'bg-emerald-600 text-white border-emerald-600';
-  if (ball.runsBat === 4) return 'bg-sky-600 text-white border-sky-600';
+  if (ball.runsBat === 6) return 'bg-brand text-white border-brand';
+  if (ball.runsBat === 4) return 'bg-white text-brand border-white';
   if (ball.extraType !== 'none') return 'bg-amber-500 text-white border-amber-500';
-  return 'bg-white/15 text-white border-white/25';
+  return 'bg-white/15 text-white border-white/30';
 }
 
 export function ScoreboardHero({
@@ -35,7 +35,7 @@ export function ScoreboardHero({
 }: ScoreboardHeroProps) {
   if (!scorecard) {
     return (
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-slate-900 p-6 text-white">
+      <section className="overflow-hidden rounded-xl border border-brand-border bg-[#0b2f6e] p-6 text-white">
         <div className="h-5 w-48 animate-pulse rounded bg-white/15" />
         <div className="mt-4 h-12 w-64 animate-pulse rounded bg-white/15" />
         <div className="mt-4 h-4 w-80 animate-pulse rounded bg-white/15" />
@@ -62,7 +62,7 @@ export function ScoreboardHero({
 
   const connDotClass =
     connectionState === 'live'
-      ? 'bg-emerald-400'
+      ? 'bg-sky-300'
       : connectionState === 'reconnecting' || connectionState === 'connecting'
         ? 'bg-amber-400'
         : 'bg-red-400';
@@ -70,17 +70,17 @@ export function ScoreboardHero({
   return (
     <section
       aria-label="Live scoreboard"
-      className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-950 text-white"
+      className="relative overflow-hidden rounded-xl border border-brand-border bg-[#0b2f6e] text-white"
     >
       <img
         src={STADIUM_IMAGE}
         alt="Daytime view of the cricket stadium outfield and pitch"
         referrerPolicy="no-referrer"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-35"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-25"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/80 to-slate-950/65"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0b2f6e]/95 via-[#1758c9]/85 to-[#2177fe]/80"
       />
 
       <div className="relative z-10 flex flex-col gap-6 p-5 sm:p-6 lg:p-7">
@@ -108,7 +108,7 @@ export function ScoreboardHero({
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20 whitespace-nowrap shrink-0"
               aria-pressed={alertsEnabled}
             >
-              {alertsEnabled ? <Bell className="h-3.5 w-3.5 text-emerald-300" /> : <BellOff className="h-3.5 w-3.5 text-slate-300" />}
+              {alertsEnabled ? <Bell className="h-3.5 w-3.5 text-white" /> : <BellOff className="h-3.5 w-3.5 text-blue-100" />}
               {alertsEnabled ? 'Wicket Alerts On' : 'Wicket Alerts'}
             </button>
           </div>
@@ -144,7 +144,7 @@ export function ScoreboardHero({
               {scorecard.resultText ? (
                 <>
                   <span aria-hidden="true" className="text-white/40">·</span>
-                  <span className="font-semibold text-emerald-300">
+                  <span className="font-semibold text-white">
                     {scorecard.resultText} — restarting loop shortly
                   </span>
                 </>
