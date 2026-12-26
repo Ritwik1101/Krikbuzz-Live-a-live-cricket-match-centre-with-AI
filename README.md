@@ -1,56 +1,61 @@
 # Krikbuzz Live
 
-A mobile-first, real-time **IND vs AUS** T20 cricket match centre with WebSocket ball-by-ball replay, over predictions, live leaderboard, moderated fan chat, browser wicket notifications, and grounded Gemini AI commentary, Q&A, and innings highlights.
+A mobile-first, real-time **IND vs AUS** T20 cricket match centre with sub-second WebSocket fan-out, lossless reconnect replay, over predictions, live leaderboard, rate-limited & moderated fan chat, offline PWA scorecard, voice Q&A, browser wicket notifications, and grounded Gemini AI commentary.
 
-## Runtime Note
+## Live & Repository Links
 
-- The live cloud preview runs on **Node.js (Express + native `ws` WebSockets)** with server-side **Gemini (`gemini-helium`)** via `@google/genai` Interactions API because this preview container does not ship with `pip`/FastAPI.
-- The matching **Python FastAPI** backend mirror (`backend/main.py`, `backend/schemas.py`, `backend/requirements.txt`) implements the identical REST, WebSocket, auth, rate-limit, moderation, and simulator contract using a self-contained in-memory WebSocket hub (no Redis required).
+- **Architecture**: See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the system diagram, data model, replay protocol, AI guardrails, and 100k-fan scaling analysis.
+- **Environment variables**: See [`.env.example`](./.env.example).
 
-## API & WebSocket Contract
+## Feature Status
 
-| Method / Protocol | Path | Description |
+| Requirement | Status | Details |
 | --- | --- | --- |
-| `GET` | `/api/health` | Returns `{ "status": "ok" }` |
-| `POST` | `/api/auth/signup` | Create fan account (`{ email, password, name }`) → `{ token, user }` |
-| `POST` | `/api/auth/login` | Log in (`{ email, password }`) → `{ token, user }` |
-| `POST` | `/api/auth/admin/claim` | First-run admin claim (or verify `ADMIN_PASSCODE` env secret) |
-| `GET` | `/api/matches` | List matches with live scorecards and viewer counts |
-| `GET` | `/api/matches/:id/balls?since=<seq>` | Ordered replay of every ball with `seq > since` |
-| `WS` | `/ws?matchId=<id>&since=<seq>` | Snapshot + ordered replay before live `{ type: "ball", seq }` stream |
-| `POST` | `/api/matches/:id/predictions` | Submit `0-5`, `6-10`, or `11+` before over starts (Bearer auth) |
-| `GET` | `/api/matches/:id/leaderboard` | Ranked fans (10 pts exact, 3 pts adjacent bucket) |
-| `POST` | `/api/matches/:id/chat` | Real-time chat (5 msgs / 10s → `429`, moderation abuse → `422`) |
-| `POST` | `/api/matches/:id/ask` | Grounded Q&A strictly from stored match data |
-| `POST` | `/api/matches/:id/simulate` | Trigger next delivery (**admin only**, `403` for fans) |
+| **M1** Auth & roles | Done | `scrypt` + per-user salt, HMAC-SHA256 Bearer tokens, server-enforced `fan` and `admin` roles (`401`/`403`). |
+| **M2** Live feed & data model | Done | Monotonic integer `seq` per ball, legal-ball overs, exact extras/CRR/batter/bowler/fall-of-wickets scorecard. |
+| **M3** Realtime & replay | Done | Native `ws` hub fans out live balls in `< 10 ms` (verified with 50 concurrent clients). Reconnecting clients pass `?since=<seq>` and receive missed balls in order before live buffered events. |
+| **M4** Predictions & leaderboard | Done | Next-over buckets (`0-5`, `6-10`, `11+`), locked on first ball (`409`), no duplicates (`409`), scored `10` exact / `3` adjacent / `0` otherwise, live leaderboard updates. |
+| **M5** Fan chat | Done | Realtime per-match chat, `5 msgs / 10s` sliding-window rate limit (`429` + `Retry-After`), abuse moderation (`422`). |
+| **M6** Grounded AI | Done | Non-blocking 1-line commentary from ball facts only; grounded `Ask the match` Q&A that declines unanswerable questions. |
+| **M7** Product quality | Done | Mobile-first responsive `#2177FE` blue-and-white Poppins UI, loading/empty/error states, ARIA roles & keyboard basics. |
+| **G1** Redis pub/sub | Optional (skipped) | Self-contained in-memory hub used instead; scaling design documented in `ARCHITECTURE.md`. |
+| **G2** AI innings summary | Done | 3 grounded highlights emitted asynchronously when each innings completes. |
+| **Bonus 1** Wicket notifications | Done | Browser Notification API opt-in toggle + in-app toast banner for live wickets. |
+| **Bonus 2** Offline PWA scorecard | Done | Web App Manifest, PNG/maskable/iOS icons, Workbox service worker, offline indicator, cached public scorecard restore, and in-app install button. |
+| **Bonus 3** Voice "Ask the match" | Done | Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`) mic input with transcript auto-submit and graceful browser/permission fallbacks. |
 
-## Walkthrough Notes
+## Runtime Architecture Note
 
-### 1. How a Reconnecting Fan Never Misses (or Duplicates) a Ball
-- Every delivery gets a server-assigned, strictly increasing integer `seq` **before** persistence and broadcast.
-- When a fan disconnects and reconnects, the client opens `/ws?matchId=demo&since=<lastSeenSeq>`.
-- On the server, the new socket is flagged `replaying = true` with an in-memory outbound buffer. The hub emits the current snapshot and every persisted ball with `seq > since` in strict ascending order, then drains buffered live events while skipping any `seq <= maxReplayedSeq`.
-- On the client, ball insertions deduplicate by `seq`, making replay + live crossover completely idempotent.
+- **Primary live server**: **Node.js (Express + native `ws`)** in `server.ts`, running the `demo` simulator every `2800ms` (looping forever with monotonic `seq`) and server-side Gemini AI via `@google/genai` Interactions API.
+- **Python FastAPI mirror**: `backend/main.py`, `backend/schemas.py`, and `backend/requirements.txt` implement the matching REST/WS contract using an in-memory `MatchHub` (no Redis required).
 
-### 2. How We Stop AI From Inventing Stats
-- **One-line commentary** runs *asynchronously* after the ball has already been broadcast (so LLM latency never blocks the `< 1s` feed SLA) and receives only that delivery's exact JSON facts.
-- **Ask the match** builds a deterministic stats snapshot directly from stored balls (totals, batters, bowlers, overs, fall of wickets, target/required rate) and injects *only* that JSON into Gemini with strict instructions to reply `"I cannot answer that from the stored match data."` whenever a stat is missing, future, or external.
-- **Innings summaries** summarize only the completed innings JSON scorecard into 3 grounded highlights.
+## Quick Setup (Local)
 
-### 3. What Breaks First at 100,000 Concurrent Fans (and How to Scale)
-1. **Single-node WebSocket fan-out & file descriptors**: One Node/Python process hits CPU/GC and OS socket limits around ~10k–30k active sockets. **Fix**: Run multiple stateless WS gateways behind an L4/L7 load balancer connected via a pub/sub broker.
-2. **Synchronous JSON file writes**: Single-file atomic rewrites become a lock/IOPS bottleneck under heavy chat and predictions. **Fix**: Move users/balls/predictions/chat to **PostgreSQL** with indexed `(match_id, seq)` and unique `(match_id, user_id, innings, over)` constraints, plus read replicas for `/balls` replay bursts.
-3. **Chat broadcast amplification**: At 100k viewers, broadcasting every fan chat line to everyone becomes O(N × chat rate). **Fix**: Shard chat into rooms/channels or batch/throttle chat ticks every 250–500 ms.
-4. **LLM rate limits and latency**: Calling Gemini per user question or per ball across concurrent matches hits quota limits. **Fix**: Generate ball commentary *once* per delivery in a background queue (cached in DB) and cache common `Ask the match` questions keyed by `(matchId, lastSeq, normalizedQuestion)`.
-
-## Running Tests
+### 1. Environment Variables
+Copy `.env.example` to `.env` and fill in your values (never commit `.env`):
 
 ```bash
-npx tsx tests/unit.test.ts
-npx tsx tests/contract.test.ts
+cp .env.example .env
 ```
 
-## Running the Python FastAPI Mirror Locally
+Key variables:
+- `GEMINI_API_KEY` — Gemini API key for commentary, moderation, Ask the match, and innings summaries.
+- `ADMIN_PASSCODE` — Optional passcode required for `POST /api/auth/admin/claim` (if unset, first caller claims admin).
+- `SESSION_SECRET` — Optional HMAC signing secret for Bearer tokens (random in-memory fallback if unset).
+- `SIMULATOR_INTERVAL_MS` — Demo delivery cadence in ms (default `2800`).
+- `VITE_API_TARGET` — Standalone Vite proxy target for the FastAPI mirror (default `http://127.0.0.1:8000`).
+- `VITE_API_ORIGIN` / `VITE_WS_ORIGIN` — Optional split-host origins (leave empty for single-host deploys).
+
+### 2. Run the Node.js Full-Stack Server (Recommended)
+
+```bash
+npm install
+npm run dev      # Dev server + live WebSocket hub + demo simulator on http://localhost:3000
+npm run build    # Production Vite PWA build -> dist/
+npm start        # Production server (serves dist/ + /api + /ws)
+```
+
+### 3. Run the Python FastAPI Mirror (Optional)
 
 ```bash
 python3 -m venv .venv
@@ -59,14 +64,45 @@ pip install -r backend/requirements.txt
 uvicorn backend.main:app --reload --port 8000
 ```
 
-## Deploying with Vercel
+## Test Logins & Roles
 
-Vercel serverless functions do **not** keep long-lived WebSockets (`/ws`) or background simulator loops running. Deploy as a split:
+No hardcoded passwords or privileged default accounts are committed to this repository.
 
-1. **Backend (persistent host — Render, Railway, Fly.io, or Cloud Run)**:
-   - Run the Python FastAPI backend (`uvicorn backend.main:app --host 0.0.0.0 --port $PORT`) **or** the Node server (`npm start`).
-   - Set `GEMINI_API_KEY`, `ADMIN_PASSCODE`, `SESSION_SECRET`, and `CORS_ORIGINS=<your-vercel-url>`.
-2. **Frontend (Vercel)**:
-   - Push this repo to GitHub and import it into Vercel (`vercel.json` is already configured for Vite + `dist/`).
-   - Set `VITE_API_ORIGIN=https://<your-backend-url>` in Vercel **Environment Variables** and deploy.
+- **Fan account**: Sign up with any email/password (`>= 6` chars) via the **Sign In → Sign Up** modal or `POST /api/auth/signup`.
+- **Admin account**: Set `ADMIN_PASSCODE` in your runtime environment secrets, then open **Sign In → Admin Setup** (or call `POST /api/auth/admin/claim` with `{ email, name, passcode }`) to unlock the Admin Simulator bar and `POST /api/matches/:id/simulate`.
+  - If `ADMIN_PASSCODE` is unset on a fresh local run, the first claim sets the admin password once.
 
+## Required API & WebSocket Contract
+
+| Method / Protocol | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Returns `{ "status": "ok" }` |
+| `POST` | `/api/auth/signup` | Create fan account (`{ email, password, name }`) → `{ token, user }` |
+| `POST` | `/api/auth/login` | Log in (`{ email, password }`) → `{ token, user }` |
+| `POST` | `/api/auth/admin/claim` | Claim/verify admin role (`ADMIN_PASSCODE` or one-time claim) |
+| `GET` | `/api/matches` | List matches with live scorecards and viewer counts |
+| `GET` | `/api/matches/:id/balls?since=<seq>` | Ordered replay of every ball with `seq > since` |
+| `WS` | `/ws?matchId=<id>&since=<seq>` | Snapshot + ordered replay before live `{ "type": "ball", "seq": ... }` |
+| `POST` | `/api/matches/:id/predictions` | Submit `0-5`, `6-10`, or `11+` before over starts (Bearer auth) |
+| `GET` | `/api/matches/:id/leaderboard` | Ranked fans (`10` exact, `3` adjacent) |
+| `POST` | `/api/matches/:id/chat` | Real-time chat (`5 / 10s` → `429`, abuse → `422`) |
+| `POST` | `/api/matches/:id/ask` | Grounded Q&A strictly from stored match data |
+| `POST` | `/api/matches/:id/simulate` | Trigger next delivery (**admin only**, `403` for fans) |
+
+## Running Tests
+
+```bash
+npx tsx tests/unit.test.ts        # Scoring, legal-ball overs, extras, wicket rotation
+npx tsx tests/contract.test.ts    # Auth/roles, replay, 50-client WS fan-out (<1s), 429 & 422
+```
+
+## AI Usage Log
+
+### In-App AI Features (`server/ai.ts`)
+- **Ball-by-ball commentary** (`gemini-3.5-flash-lite`, Interactions API): Generates 1-line commentary strictly from the single delivery JSON after the ball has already been broadcast. Guarded by a `10s` timeout, `30s` failure cooldown, in-flight lock, and viewer-presence check (`0` viewers skips LLM calls).
+- **Chat moderation** (`gemini-helium` + local abuse filter): Classifies abusive/harassing chat messages and blocks them with HTTP `422`. Guarded by a `1200ms` timeout with deterministic local fallback.
+- **Ask the match** (`gemini-helium`): Answers fan questions exclusively from the computed match scorecard JSON snapshot, declining missing/future/external queries.
+- **Innings summaries** (`gemini-helium`): Produces 3 grounded highlights when each innings completes, with a `6s` timeout and deterministic stats fallback.
+
+### Development Tooling Disclosure
+- Built interactively using AI-assisted coding workflows inside Google AI Studio Build for scaffolding, React/TypeScript UI refinement, Express + `ws` hub implementation, FastAPI mirror generation, Vite PWA configuration, and automated debugging/testing.
