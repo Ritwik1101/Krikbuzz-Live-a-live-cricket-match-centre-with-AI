@@ -1,0 +1,6 @@
+{
+  "name": "FastReact Studio",
+  "description": "Krikbuzz Live: Real-time IND vs AUS T20 cricket match centre with WebSocket replay, over predictions, moderated fan chat, grounded AI commentary, and Python FastAPI mirror.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
